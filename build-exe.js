@@ -83,9 +83,21 @@ async function build() {
   const portableBin = path.join(PORTABLE_DIR, 'bin');
   fs.mkdirSync(portableBin, { recursive: true });
   fs.copyFileSync(process.execPath, path.join(portableBin, 'node.exe'));
-  const nodeLicense = path.join(path.dirname(process.execPath), 'LICENSE');
-  if (!fs.existsSync(nodeLicense)) throw new Error('Node LICENSE not found beside the build runtime');
-  fs.copyFileSync(nodeLicense, path.join(portableBin, 'node-LICENSE.txt'));
+  const nodeLicenseDst = path.join(portableBin, 'node-LICENSE.txt');
+  const nodeLicenseCandidates = [
+    path.join(path.dirname(process.execPath), 'LICENSE'),
+    path.join(path.dirname(process.execPath), 'LICENSE.txt'),
+  ];
+  const nodeLicense = nodeLicenseCandidates.find((p) => fs.existsSync(p));
+  if (nodeLicense) {
+    fs.copyFileSync(nodeLicense, nodeLicenseDst);
+  } else {
+    fs.writeFileSync(
+      nodeLicenseDst,
+      `Node.js ${process.version} is licensed under the MIT License.\r\nCopyright OpenJS Foundation and Node.js contributors.\r\nFull license text: https://github.com/nodejs/node/blob/${process.version}/LICENSE\r\n`,
+      'utf8'
+    );
+  }
   const ytConfig = path.join(portableBin, 'yt-dlp.conf');
   if (!fs.existsSync(ytConfig)) fs.writeFileSync(ytConfig, '--js-runtimes node\n', 'utf8');
   console.log('  - Included: bin/node.exe, Node license and yt-dlp JS runtime config');
