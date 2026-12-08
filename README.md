@@ -46,3 +46,7 @@ npm test
 ```
 
 รหัส Admin เริ่มต้น: `286650` (รหัสเดียวกับ XenHwa ปรับได้ใน `config.json`)
+
+## Portable YouTube download troubleshooting
+
+See [the portable download repair notes](docs/portable-youtube-download-repair.md) for the verified missing-episode recovery, runtime packaging changes, and rollback steps.

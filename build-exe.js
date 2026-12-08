@@ -79,6 +79,17 @@ async function build() {
     }
   }
 
+  // yt-dlp needs a real external JS runtime; the SEA server cannot act as Node.
+  const portableBin = path.join(PORTABLE_DIR, 'bin');
+  fs.mkdirSync(portableBin, { recursive: true });
+  fs.copyFileSync(process.execPath, path.join(portableBin, 'node.exe'));
+  const nodeLicense = path.join(path.dirname(process.execPath), 'LICENSE');
+  if (!fs.existsSync(nodeLicense)) throw new Error('Node LICENSE not found beside the build runtime');
+  fs.copyFileSync(nodeLicense, path.join(portableBin, 'node-LICENSE.txt'));
+  const ytConfig = path.join(portableBin, 'yt-dlp.conf');
+  if (!fs.existsSync(ytConfig)) fs.writeFileSync(ytConfig, '--js-runtimes node\n', 'utf8');
+  console.log('  - Included: bin/node.exe, Node license and yt-dlp JS runtime config');
+
   // Copy Brave/Chrome stream sniffer extension alongside database
   copyDirRecursive(path.join(__dirname, 'extension'), path.join(PORTABLE_DIR, 'extension'));
   console.log(`  - Copied: ${path.join(PORTABLE_DIR, 'extension')}`);
