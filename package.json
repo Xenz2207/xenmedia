@@ -1,0 +1,21 @@
+{
+  "name": "xenmedia",
+  "version": "1.1.0",
+  "description": "XenMedia — Dual-Mode Offline Video Streaming & YouTube/M3U8 Downloader Web App (XenHwa Style)",
+  "main": "server.js",
+  "scripts": {
+    "icons": "node scripts/generate-icons.js",
+    "package:portable": "node scripts/package-portable.js",
+    "start": "node server.js",
+    "posters": "node scripts/generate-posters.js",
+    "build:exe": "node build-exe.js",
+    "test": "node scripts/verify.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "esbuild": "^0.28.2"
+  }
+}

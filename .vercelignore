@@ -1,0 +1,11 @@
+.tmp/
+android-icons/
+dist/
+node_modules/
+src/
+extension/
+scripts/
+server.js
+build-exe.js
+start.bat
+start-online.ps1

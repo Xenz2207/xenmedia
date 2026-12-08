@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>XenMedia Stream Sniffer</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="head">
+    <div class="brand">
+      <div class="logo-dot">▶</div>
+      <div>
+        <div class="title">XenMedia Sniffer</div>
+        <div class="sub">ดักจับ M3U8 / HLS &amp; YouTube</div>
+      </div>
+    </div>
+    <button id="openAppBtn" class="btn btn-ghost btn-xs" title="เปิด XenMedia Web App">เปิดเว็บ ↗</button>
+  </header>
+
+  <section class="server-row">
+    <label for="serverUrl">Server</label>
+    <input type="url" id="serverUrl" value="http://localhost:3457" placeholder="http://localhost:3457" />
+  </section>
+
+  <div id="statusBox" class="status-box">กำลังตรวจหาสตรีมในแท็บนี้...</div>
+
+  <section id="streamsList" class="streams-list"></section>
+
+  <footer class="foot">
+    <span class="hint">เล่นวิดีโอในหน้าเว็บก่อน เพื่อให้ดักจับไฟล์ .m3u8 ได้ครบ</span>
+    <button id="clearBtn" class="btn btn-ghost btn-xs">ล้างรายการ</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

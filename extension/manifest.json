@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "110",
+  "name": "XenMedia Stream Sniffer (M3U8 & YouTube)",
+  "version": "1.0.0",
+  "description": "ดักจับลิงก์สตรีม M3U8/HLS, MP4 และ YouTube พร้อม Referer/Headers แล้วส่งไปดาวน์โหลดใน XenMedia ด้วยคลิกเดียว (แนวทาง FetchV)",
+  "permissions": [
+    "webRequest",
+    "tabs",
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "XenMedia Stream Sniffer",
+    "default_popup": "popup.html"
+  }
+}

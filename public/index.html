@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090B10" />
+  <title>XenMedia — สตรีมมิ่งส่วนตัว &amp; ดาวน์โหลด YouTube / M3U8</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg?v=20261208" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=20261208" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261208" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="XenMedia" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header id="topNav" class="top-nav">
+    <div class="nav-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-logo-wrap">
+          <img src="/logo.svg?v=20261208" alt="XenMedia Logo" class="brand-logo-img" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">XenMedia</span>
+          <span class="brand-sub" id="storageBadge">D:\xenmediasort</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <button class="nav-btn active" data-view="library">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+          <span>หน้าแรก</span>
+        </button>
+        <button class="nav-btn" data-view="download">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="nav-text-desktop">โหลด YouTube / M3U8</span>
+          <span class="nav-text-mobile">โหลดลิงก์</span>
+          <span class="badge badge-inbox hidden" id="inboxCountBadge">0</span>
+        </button>
+        <button class="nav-btn" id="queueToggleBtn" title="คิวงาน (ดาวน์โหลด / อัปโหลด)">
+          <span class="queue-live-dot hidden" id="queueLiveDot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span id="queueToggleLabel">คิวงาน</span>
+          <span class="badge hidden" id="queueCountBadge">0</span>
+        </button>
+        <div class="nav-divider" aria-hidden="true"></div>
+        <button type="button" class="nav-btn nav-util-btn" id="uploadLocalBtn" title="อัปโหลดจากเครื่องไปยัง Server หลัก (Admin)">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg>
+          <span id="uploadLocalLabel" class="nav-text-desktop">อัปโหลดจากเครื่อง</span>
+          <span class="nav-text-mobile">อัปโหลด</span>
+        </button>
+        <input type="file" id="uploadLocalInput" accept=".mp4,.mkv,.webm,.mov,.m4v,.ts,.mp3,.m4a,.aac,.opus,.wav,.flac" multiple hidden />
+        <span id="uploadLocalStatus" role="status" aria-live="polite"></span>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="nav-btn nav-util-btn" id="serverConnectBtn" title="ตั้งค่า Server URL">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span class="nav-label">Server</span>
+        </button>
+        <button class="nav-btn nav-util-btn nav-admin-btn" id="adminMainBtn" title="ผู้ดูแลระบบ">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9a2 2 0 1 1 4 0v2"/></svg>
+          <span class="nav-label">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="appMain" class="app-main">
+    <!-- VIEW 1: STREAMING HOME & LIBRARY -->
+    <section id="view-library" class="view active">
+      <!-- Admin Vault Banner -->
+      <div id="adminVaultBanner" class="admin-banner hidden">
+        <div class="admin-banner-left">
+          <span class="admin-dot"></span>
+          <div>
+            <strong>โหมด Admin — คลังวิดีโอที่ซ่อนไว้</strong>
+            <div class="muted" style="font-size:12px;">แสดงวิดีโอที่ซ่อนไว้และปลดซ่อนไฟล์ในโฟลเดอร์ฐานข้อมูลชั่วคราว (กด "ล็อก Admin" เพื่อซ่อนไฟล์กลับทันที)</div>
+          </div>
+        </div>
+        <div class="admin-banner-actions">
+          <button class="btn btn-sm btn-secondary" id="exitAdminVaultBtn">กลับคลังปกติ</button>
+          <button class="btn btn-sm btn-danger" id="lockAdminBtn">ล็อก Admin</button>
+        </div>
+      </div>
+
+      <!-- Cinema Hero Spotlight -->
+      <div id="heroSpotlight" class="hero-spotlight hidden"></div>
+
+      <!-- Continue Watching Rail -->
+      <div id="continueSection" class="rail-section hidden">
+        <div class="rail-header">
+          <h2>ดูค้างไว้</h2>
+          <span class="muted" style="font-size:12.5px;">กลับมาดูต่อจากเวลาล่าสุดอัตโนมัติ</span>
+        </div>
+        <div id="continueRail" class="continue-rail"></div>
+      </div>
+
+      <!-- Library Header + Filters -->
+      <div class="section-header">
+        <div class="section-title-group">
+          <h1 id="libraryHeading">คลังสตรีมมิ่งส่วนตัว</h1>
+          <p class="muted" id="libraryStats">กำลังโหลดข้อมูล...</p>
+        </div>
+        <div class="toolbar">
+          <div class="search-field">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="librarySearch" class="input" placeholder="ค้นหาชื่อวิดีโอ, ช่อง, หมวดหมู่..." />
+          </div>
+          <select id="librarySort" class="select" aria-label="เรียงลำดับ">
+            <option value="updated">เพิ่มล่าสุด</option>
+            <option value="recent">ดูล่าสุด</option>
+            <option value="title">ชื่อเรื่อง (A-Z)</option>
+            <option value="duration">ความยาวมากสุด</option>
+          </select>
+          <button class="btn btn-primary" id="goAddBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>เพิ่มวิดีโอ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category / Source Filter Chips -->
+      <div id="filterChips" class="filter-chips">
+        <button class="chip active" data-filter="all">ทั้งหมด</button>
+        <button class="chip" data-filter="continue">ดูค้างไว้</button>
+        <button class="chip" data-filter="youtube">YouTube</button>
+        <button class="chip" data-filter="hls">HLS / M3U8</button>
+        <button class="chip" data-filter="playlist">ซีรีส์ / เพลย์ลิสต์</button>
+        <button type="button" class="chip chip-action" id="createPlaylistBtn">+ สร้างเพลย์ลิสต์</button>
+      </div>
+
+      <!-- 16:9 Video Grid -->
+      <div id="libraryGrid" class="video-grid"></div>
+
+      <!-- Empty State -->
+      <div id="libraryEmpty" class="empty-state hidden">
+        <div class="empty-logo-wrap">
+          <img src="/logo.svg?v=20261208" alt="XenMedia" class="empty-logo-img" />
+        </div>
+        <h2 id="emptyTitle">ยังไม่มีวิดีโอในคลัง</h2>
+        <p class="muted" id="emptyDesc">วางลิงก์ YouTube, เพลย์ลิสต์, หรือลิงก์ M3U8 (HLS) เพื่อดาวน์โหลดเก็บไว้ดูสไตล์โรงหนังออฟไลน์</p>
+        <button class="btn btn-primary btn-lg" id="emptyAddBtn">ไปหน้าดาวน์โหลด YouTube / M3U8</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DOWNLOAD STUDIO (YOUTUBE + M3U8 FETCHV STYLE) -->
+    <section id="view-download" class="view">
+      <!-- Extension Inbox (appears when Brave Extension captures streams) -->
+      <div id="extensionInboxBox" class="inbox-panel hidden">
+        <div class="inbox-header">
+          <div>
+            <strong>⚡ สตรีมที่จับได้จาก Brave Extension</strong>
+            <span class="muted" style="font-size:12px;margin-left:8px;">คลิกเพื่อดึงเข้าวิเคราะห์พร้อม Referer/Headers อัตโนมัติ</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="clearInboxBtn">ล้างรายการ</button>
+        </div>
+        <div id="extensionInboxList" class="inbox-list"></div>
+      </div>
+
+      <div class="download-hero">
+        <div class="download-hero-head">
+          <div class="source-badges-row">
+            <span class="source-chip yt">YouTube / Playlist</span>
+            <span class="source-chip hls">HLS (.m3u8) + AES-128</span>
+            <span class="source-chip direct">MP4 / WebM / เว็บสตรีมมิ่ง</span>
+          </div>
+          <h1>ดาวน์โหลดวิดีโอเก็บไว้สตรีมดูแบบออฟไลน์</h1>
+          <p class="muted">วางลิงก์ YouTube, ลิงก์ไฟล์ <code>.m3u8</code> (อ้างอิงแนวทาง FetchV รองรับเลือกความชัด โหลดหลายเธรด และใส่ Referer/Cookie) บันทึกไว้ที่ <code id="heroStoragePath">D:\xenmediasort</code></p>
+        </div>
+
+        <form id="analyzeForm" class="url-form">
+          <input
+            type="url"
+            id="urlInput"
+            class="input input-lg"
+            placeholder="วางลิงก์ YouTube, .m3u8, MP4 หรือหน้าเว็บที่มีวิดีโอที่นี่..."
+            required
+          />
+          <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn">ตรวจสอบลิงก์</button>
+          <button type="button" class="btn btn-sniffer btn-lg" id="openSnifferBtn" title="เปิดหน้าต่างเบราว์เซอร์โหมดไม่ระบุตัวตน (Private/Incognito) เพื่อผ่าน Cloudflare/ข้ามโฆษณาและดักจับ M3U8 อัตโนมัติ">
+            🕵️ เปิดโหมดไม่ระบุตัวตนจับ M3U8
+          </button>
+        </form>
+
+        <!-- FetchV-inspired Advanced Options -->
+        <details id="advancedHeadersDetails" class="advanced-box">
+          <summary>⚙ ตั้งค่าขั้นสูงสำหรับ M3U8 / เว็บสตรีมมิ่ง (Referer, Cookie, Concurrency แบบ FetchV)</summary>
+          <div class="advanced-grid">
+            <div class="field-group">
+              <label for="customTitleInput">ตั้งชื่อวิดีโอเอง (ไม่บังคับ)</label>
+              <input type="text" id="customTitleInput" class="input input-sm" placeholder="เช่น หนังเรื่องโปรด EP.1" />
+            </div>
+            <div class="field-group">
+              <label for="headerRefererInput">Referer URL (สำหรับเว็บที่บล็อก Hotlink)</label>
+              <input type="url" id="headerRefererInput" class="input input-sm" placeholder="https://example-stream-site.com/" />
+            </div>
+            <div class="field-group">
+              <label for="headerOriginInput">Origin Header (ไม่บังคับ)</label>
+              <input type="url" id="headerOriginInput" class="input input-sm" placeholder="https://example-stream-site.com" />
+            </div>
+            <div class="field-group">
+              <label for="headerCookieInput">Cookie (กรณีต้องล็อกอิน)</label>
+              <input type="text" id="headerCookieInput" class="input input-sm" placeholder="session=...; token=..." />
+            </div>
+            <div class="field-group">
+              <label for="hlsConcurrencySelect">จำนวน Connection โหลด M3U8 (สไตล์ FetchV)</label>
+              <select id="hlsConcurrencySelect" class="select select-sm">
+                <option value="2">2 connections (ประหยัด/กันเว็บจำกัดความเร็ว)</option>
+                <option value="4" selected>4 connections (แนะนำ — เร็วและเสถียร)</option>
+                <option value="6">6 connections (เร็วมาก)</option>
+                <option value="8">8 connections (สูงสุด)</option>
+              </select>
+            </div>
+            <div class="field-group field-checkbox">
+              <label class="checkbox-label">
+                <input type="checkbox" id="downloadHiddenCheck" />
+                <span>🛡 จำกัดสิทธิ์เฉพาะผู้ดูแลระบบ</span>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- YouTube Account Cookies / Auth (fixes YouTube "Sign in to confirm you're not a bot") -->
+        <details id="ytAuthDetails" class="advanced-box" style="margin-top:10px;">
+          <summary>🔑 ตั้งค่าการยืนยันตัวตน YouTube (แก้ปัญหาโดน YouTube บล็อก / ถามยืนยันตัวตน) <span id="ytAuthStatusPill" class="pill" style="margin-left:6px;">ตรวจสอบ...</span></summary>
+          <div class="advanced-grid">
+            <div class="field-group">
+              <label for="ytCookiesBrowserSelect">ดึงล็อกอิน YouTube จากเบราว์เซอร์บนเครื่อง PC หลัก</label>
+              <select id="ytCookiesBrowserSelect" class="select select-sm">
+                <option value="">ไม่ใช้เบราว์เซอร์</option>
+                <option value="brave">Brave (แนะนำ)</option>
+                <option value="chrome">Google Chrome</option>
+                <option value="edge">Microsoft Edge</option>
+                <option value="firefox">Firefox</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="ytCookiesFileInput">หรือเลือกไฟล์ <code>cookies.txt</code> (Netscape format)</label>
+              <input type="file" id="ytCookiesFileInput" accept=".txt" class="input input-sm" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+            <button type="button" class="btn btn-sm btn-primary" id="saveYtAuthBtn">บันทึกการตั้งค่า YouTube (Admin)</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="clearYtAuthBtn">ล้าง Cookies</button>
+            <span class="muted" style="font-size:12px;">ใช้บัญชี YouTube ของคุณเองบน PC หลัก ช่วยลดปัญหาโหลดหลายตอนแล้วโดนจำกัด</span>
+          </div>
+        </details>
+
+        <div id="analyzeError" class="alert alert-error hidden"></div>
+      </div>
+
+      <!-- Live Incognito Browser M3U8 Sniffer Panel -->
+      <div id="snifferPanel" class="sniffer-panel hidden">
+        <div class="sniffer-header">
+          <div class="sniffer-title-wrap">
+            <span id="snifferPulseDot" class="sniffer-dot"></span>
+            <div>
+              <strong id="snifferTitle">🕵️ เบราว์เซอร์ไม่ระบุตัวตน (กำลังดักจับ M3U8)</strong>
+              <div id="snifferSub" class="muted" style="font-size:12px;">
+                กดเล่นวิดีโอ / ผ่านเช็กบอท / ข้ามโฆษณา ในหน้าต่างไม่ระบุตัวตนที่เปิดขึ้น — ลิงก์ .m3u8 จริงจะขึ้นเป็น ⭐ วิดีโอหลัก ที่นี่อัตโนมัติ (ไม่เก็บประวัติ/คุกกี้)
+              </div>
+            </div>
+          </div>
+          <div class="sniffer-actions">
+            <span id="snifferPopupBadge" class="pill pill-success hidden"></span>
+            <label class="checkbox-label" style="font-size:12px !important;padding:0 6px;">
+              <input type="checkbox" id="hideAdsCheck" checked />
+              <span>ซ่อนโฆษณา</span>
+            </label>
+            <button type="button" class="btn btn-sm btn-secondary" id="clearSnifferBtn" title="ล้างสตรีมโฆษณาเก่าออกหลังจากข้ามโฆษณาแล้ว">ล้างรายการ</button>
+            <button type="button" class="btn btn-sm btn-danger" id="closeSnifferBtn">ปิดหน้าต่างไม่ระบุตัวตน</button>
+          </div>
+        </div>
+        <div id="snifferStreamList" class="sniffer-stream-list"></div>
+      </div>
+
+      <!-- Analyzed Result Panel -->
+      <div id="analyzeResult" class="analyze-result hidden">
+        <!-- Detected Streams Switcher (if scraped from a webpage) -->
+        <div id="detectedStreamsBox" class="detected-streams-box hidden">
+          <div class="muted" style="font-size:12.5px;margin-bottom:8px;">พบหลายสตรีมในหน้าเว็บนี้ — เลือกสตรีมที่ต้องการ:</div>
+          <div id="detectedStreamsList" class="detected-streams-list"></div>
+        </div>
+
+        <div class="media-preview-card">
+          <div class="preview-thumb-wrap">
+            <img id="previewPoster" class="preview-poster" alt="Poster" />
+            <div id="previewPosterFallback" class="preview-poster-fallback hidden">
+              <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </div>
+            <span class="preview-duration-pill hidden" id="previewDuration"></span>
+          </div>
+
+          <div class="preview-info">
+            <div class="preview-meta-top">
+              <span class="pill pill-source" id="previewSourceType"></span>
+              <span class="pill" id="previewHost"></span>
+              <span class="pill pill-accent hidden" id="previewResolution"></span>
+              <span class="pill pill-warn hidden" id="previewEncrypted"></span>
+              <span class="pill pill-success hidden" id="previewInLibrary">มีในคลังแล้ว</span>
+            </div>
+
+            <div class="edit-title-row">
+              <input type="text" id="analyzedTitleInput" class="input preview-title-input" placeholder="ชื่อวิดีโอ" />
+              <input type="text" id="analyzedCategoryInput" class="input input-sm preview-cat-input" placeholder="หมวดหมู่ (เช่น หนัง, อนิเมะ, เพลง)" />
+            </div>
+
+            <div class="muted" id="previewChannel" style="font-size:13px;"></div>
+            <p id="previewDesc" class="preview-desc"></p>
+
+            <!-- Quality Selector -->
+            <div class="quality-section">
+              <label class="quality-label">เลือกความคมชัด / สตรีม:</label>
+              <div id="qualityOptions" class="quality-grid"></div>
+            </div>
+
+            <!-- Separate HLS Audio Track Selector (when available) -->
+            <div id="hlsAudioWrap" class="quality-section hidden">
+              <label class="quality-label" for="hlsAudioSelect">แทร็กเสียง (HLS Audio Track):</label>
+              <select id="hlsAudioSelect" class="select select-sm"></select>
+            </div>
+
+            <div class="download-actions">
+              <button class="btn btn-primary btn-lg" id="startDownloadBtn">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>ดาวน์โหลดเก็บเข้าคลัง</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg hidden" id="analyzeAsPlaylistBtn">
+                <span>📂 โหลดทั้งเพลย์ลิสต์นี้ (Playlist)</span>
+              </button>
+              <button class="btn btn-secondary btn-lg hidden" id="livePreviewBtn">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span>ดูสตรีมสดก่อนโหลด</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playlist Episode Picker (for YouTube Playlists) -->
+        <div id="playlistPickerBox" class="chapter-picker-box hidden">
+          <div class="picker-toolbar">
+            <div class="range-group">
+              <strong>เลือกวิดีโอในเพลย์ลิสต์ (<span id="selectedEpisodeCount">0</span> รายการ)</strong>
+            </div>
+            <div class="picker-btns">
+              <button type="button" class="btn btn-sm btn-ghost" id="selectUndownloadedEpBtn">เลือกที่ยังไม่โหลด</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="selectAllEpBtn">เลือกทั้งหมด</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="selectNoneEpBtn">ล้างการเลือก</button>
+            </div>
+          </div>
+          <div id="analyzeEpisodeList" class="picker-chapter-list"></div>
+        </div>
+      </div>
+
+      <!-- Companion Brave Extension Helper Banner -->
+      <div class="extension-guide-card">
+        <div class="ext-guide-left">
+          <div class="ext-icon-badge">⚡</div>
+          <div>
+            <strong>XenMedia Stream Sniffer Extension (สำหรับ Brave / Chrome)</strong>
+            <div class="muted" style="font-size:12.5px;">
+              ติดตั้งส่วนเสริมในโฟลเดอร์ <code>extension/</code> ผ่าน <code>brave://extensions</code> (เปิด Developer mode → Load unpacked) เพื่อจับลิงก์ <code>.m3u8</code> พร้อม Referer/Cookie จากหน้าเว็บอัตโนมัติสไตล์ FetchV แล้วส่งมาโหลดใน XenMedia ด้วยคลิกเดียว
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: CINEMA PLAYER & DETAIL -->
+    <section id="view-player" class="view player-view">
+      <div class="player-top-bar">
+        <div class="player-top-left">
+          <button class="btn btn-ghost btn-sm" id="playerBackBtn">← กลับคลัง</button>
+          <div class="player-title-group">
+            <span id="playerMainTitle" class="player-main-title"></span>
+            <span id="playerSubTitle" class="player-sub-title"></span>
+          </div>
+        </div>
+        <div class="player-top-right">
+          <button class="btn btn-secondary btn-sm" id="theaterToggleBtn" title="โหมดโรงหนัง (T)">โหมดโรงหนัง</button>
+          <button class="btn btn-secondary btn-sm" id="playerAdminHideBtn">🛡 จัดการสิทธิ์ (Admin)</button>
+        </div>
+      </div>
+
+      <div id="cinemaLayout" class="cinema-layout">
+        <!-- Main Video Stage -->
+        <div class="cinema-main">
+          <div class="video-stage" id="videoStage">
+            <video id="cinemaVideo" class="cinema-video" controls playsinline webkit-playsinline preload="metadata"></video>
+            <div id="playerOverlayBadge" class="player-overlay-badge hidden"></div>
+          </div>
+
+          <!-- Quick Controls Bar -->
+          <div class="player-controls-strip">
+            <div class="controls-left">
+              <button class="btn btn-sm btn-secondary hidden" id="prevEpBtn" title="ตอนก่อนหน้า (Shift+P)">⏮ ตอนก่อนหน้า</button>
+              <button class="btn btn-sm btn-secondary hidden" id="nextEpBtn" title="ตอนถัดไป (Shift+N)">ตอนถัดไป ⏭</button>
+              <label class="checkbox-label auto-next-toggle hidden" id="autoNextWrap" title="เล่นตอนถัดไปอัตโนมัติเมื่อจบตอน">
+                <input type="checkbox" id="autoNextCheck" checked />
+                <span>เล่นต่ออัตโนมัติ</span>
+              </label>
+              <button class="btn btn-sm btn-secondary" id="seekBackBtn" title="ย้อนหลัง 10 วิ (J)">↺ -10 วิ</button>
+              <button class="btn btn-sm btn-secondary" id="seekFwdBtn" title="เดินหน้า 10 วิ (L)">+10 วิ ↻</button>
+              <select id="playbackRateSelect" class="select select-sm" title="ความเร็วในการเล่น">
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="1.75">1.75x</option>
+                <option value="2">2.0x</option>
+              </select>
+              <button class="btn btn-sm btn-ghost" id="pipBtn" title="Picture-in-Picture">⧉ PiP</button>
+            </div>
+            <div class="controls-right">
+              <span class="muted shortcuts-hint">คีย์ลัด: Space เล่น/หยุด • ←/→ 5วิ • J/L 10วิ • F เต็มจอ • T โรงหนัง</span>
+            </div>
+          </div>
+
+          <!-- Video Info & Actions Card -->
+          <div id="playerInfoCard" class="player-info-card"></div>
+        </div>
+
+        <!-- Right Sidebar: Playlist Episodes or Up Next -->
+        <aside class="cinema-sidebar" id="cinemaSidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-header-left">
+              <strong id="sidebarHeading">รายการถัดไป</strong>
+              <span class="muted" id="sidebarCount" style="font-size:12px;"></span>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary hidden" id="sidebarDownloadAllBtn">⬇ โหลดที่เหลือ</button>
+          </div>
+          <div id="sidebarList" class="sidebar-list"></div>
+          <input type="file" id="episodeUploadInput" accept=".mp4,.mkv,.webm,.mov,.m4v,.ts,.mp3,.m4a,.aac,.opus,.wav,.flac" hidden />
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Download & Upload Queue Drawer -->
+  <aside id="queueDrawer" class="queue-drawer hidden">
+    <div class="queue-header">
+      <div class="queue-header-title">
+        <h3>คิวงาน</h3>
+        <span class="pill pill-running hidden" id="queueHeaderLive">กำลังทำงาน</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="closeQueueBtn">✕</button>
+    </div>
+    <div id="queueList" class="queue-list"></div>
+  </aside>
+
+  <!-- Server Connection Modal -->
+  <div id="serverModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="queue-header">
+        <h3>เชื่อมต่อ XenMedia Server</h3>
+        <button class="btn btn-ghost btn-sm" id="closeServerModalBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" style="margin:0 0 12px;font-size:13px;">
+          ใส่ Server URL หากเปิดผ่านอุปกรณ์อื่นในวง LAN / Tailscale หรือปล่อยว่างเพื่อใช้เครื่องนี้ (Local)
+        </p>
+        <label style="display:block;font-size:13px;margin-bottom:6px;">Server URL</label>
+        <input type="url" id="serverUrlInput" class="input" style="width:100%;" placeholder="http://192.168.1.100:3457" />
+        <div class="modal-actions">
+          <button class="btn btn-ghost btn-sm" id="resetServerUrlBtn">ใช้เครื่องนี้ (Local)</button>
+          <button class="btn btn-primary btn-sm" id="saveServerUrlBtn">บันทึกและเชื่อมต่อ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal (Same UX & PIN as XenHwa) -->
+  <div id="adminPinModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="queue-header">
+        <h3 id="adminModalTitle">ยืนยันตัวตนผู้ดูแลระบบ</h3>
+        <button class="btn btn-ghost btn-sm" id="closeAdminModalBtn">✕</button>
+      </div>
+      <form id="adminPinForm" class="modal-body">
+        <p id="adminModalDesc" class="muted" style="margin:0 0 12px;font-size:13px;">
+          กรอกรหัสผู้ดูแลระบบเพื่อดำเนินการ
+        </p>
+        <input
+          type="password"
+          id="adminPinInput"
+          class="input input-lg pin-input"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="กรอกรหัสผู้ดูแลระบบ"
+          required
+        />
+        <div id="adminPinError" class="alert alert-error hidden" style="margin-top:10px;padding:8px 12px;font-size:13px;"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelAdminPinBtn">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="submitAdminPinBtn">ยืนยัน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Video Metadata Modal -->
+  <div id="editMetaModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="queue-header">
+        <h3>แก้ไขข้อมูลวิดีโอ</h3>
+        <button class="btn btn-ghost btn-sm" id="closeEditMetaBtn">✕</button>
+      </div>
+      <form id="editMetaForm" class="modal-body">
+        <div class="field-group" style="margin-bottom:10px;">
+          <label for="editTitleInput">ชื่อเรื่อง</label>
+          <input type="text" id="editTitleInput" class="input" required />
+        </div>
+        <div class="field-group" style="margin-bottom:10px;">
+          <label for="editCategoryInput">หมวดหมู่</label>
+          <input type="text" id="editCategoryInput" class="input" placeholder="เช่น หนัง, ซีรีส์, อนิเมะ, เพลง" />
+        </div>
+        <div class="field-group" style="margin-bottom:10px;">
+          <label for="editChannelInput">ช่อง / แหล่งที่มา</label>
+          <input type="text" id="editChannelInput" class="input" />
+        </div>
+        <div class="field-group">
+          <label for="editDescInput">คำอธิบาย</label>
+          <textarea id="editDescInput" class="input" rows="3"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelEditMetaBtn">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary btn-sm">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Playlist Builder Modal -->
+  <div id="playlistModal" class="modal-backdrop hidden">
+    <div class="modal-card playlist-modal-card">
+      <div class="queue-header">
+        <h3 id="playlistModalTitle">สร้างเพลย์ลิสต์สำหรับเล่นต่อเนื่อง</h3>
+        <button class="btn btn-ghost btn-sm" id="closePlaylistModalBtn">✕</button>
+      </div>
+      <form id="playlistForm" class="modal-body">
+        <input type="hidden" id="playlistEditId" value="" />
+        <div class="field-group" style="margin-bottom:12px;">
+          <label for="playlistNameInput">ชื่อเพลย์ลิสต์</label>
+          <input type="text" id="playlistNameInput" class="input" placeholder="เช่น SPY×FAMILY รวมทุกซีซั่น" required />
+        </div>
+        <div class="field-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <label>เลือกวิดีโอในคลัง (<span id="playlistPickedCount">0</span> เรื่อง)</label>
+            <span class="muted" style="font-size:11.5px;">ติ๊กเลือกและจัดลำดับขึ้น–ลงได้</span>
+          </div>
+          <div id="playlistSelectedOrder" class="playlist-order-list hidden"></div>
+          <div id="playlistVideoChoices" class="playlist-choice-list"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger btn-sm hidden" id="deletePlaylistModalBtn" style="margin-right:auto;">ลบเพลย์ลิสต์</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelPlaylistModalBtn">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary btn-sm">บันทึกเพลย์ลิสต์</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/web-offline.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
